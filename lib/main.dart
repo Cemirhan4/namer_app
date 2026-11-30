@@ -25,6 +25,15 @@ class MyApp extends StatelessWidget {
 class MyAppState extends ChangeNotifier {
   var current = WordPair.random();
 
+  final favorites = <WordPair>[];
+
+  void toggleFavorite() {
+    if (!favorites.remove(current)) {
+      favorites.add(current);
+    }
+    notifyListeners();
+  }
+
   void getNext() {
     current = WordPair.random();
     notifyListeners();
@@ -38,6 +47,7 @@ class MyHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final appState = context.watch<MyAppState>();
     final pair = appState.current;
+    final isFavorite = appState.favorites.contains(pair);
 
     return Scaffold(
       body: Center(
@@ -46,9 +56,22 @@ class MyHomePage extends StatelessWidget {
           children: [
             BigCard(pair: pair),
             const SizedBox(height: 10),
-            ElevatedButton(
-              onPressed: appState.getNext,
-              child: const Text('Next'),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ElevatedButton.icon(
+                  onPressed: appState.toggleFavorite,
+                  icon: Icon(
+                    isFavorite ? Icons.favorite : Icons.favorite_border,
+                  ),
+                  label: const Text('Like'),
+                ),
+                const SizedBox(width: 10),
+                ElevatedButton(
+                  onPressed: appState.getNext,
+                  child: const Text('Next'),
+                ),
+              ],
             ),
           ],
         ),
