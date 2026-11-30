@@ -54,7 +54,7 @@ class _MyHomePageState extends State<MyHomePage> {
   Widget build(BuildContext context) {
     final page = switch (selectedIndex) {
       0 => const GeneratorPage(),
-      1 => const Placeholder(),
+      1 => const FavoritesPage(),
       _ => throw StateError('Unknown page index: $selectedIndex'),
     };
 
@@ -157,6 +157,34 @@ class BigCard extends StatelessWidget {
           semanticsLabel: '${pair.first} ${pair.second}',
         ),
       ),
+    );
+  }
+}
+
+class FavoritesPage extends StatelessWidget {
+  const FavoritesPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final favorites = context.watch<MyAppState>().favorites;
+
+    if (favorites.isEmpty) {
+      return const Center(child: Text('No favorites yet.'));
+    }
+
+    final countLabel = favorites.length == 1 ? 'favorite' : 'favorites';
+    return ListView(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(20),
+          child: Text('You have ${favorites.length} $countLabel:'),
+        ),
+        for (final pair in favorites)
+          ListTile(
+            leading: const Icon(Icons.favorite),
+            title: Text(pair.asLowerCase),
+          ),
+      ],
     );
   }
 }
